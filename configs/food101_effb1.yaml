@@ -1,0 +1,64 @@
+data:
+  root: E:/InceptionNext/food101_cls/data/food-101
+  num_classes: 101
+  train_split: E:/InceptionNext/food101_cls/data/food-101/meta/train.txt
+  test_split: E:/InceptionNext/food101_cls/data/food-101/meta/test.txt
+  image_size: 224
+  batch_size: 16
+  num_workers: 4
+  pin_memory: true
+model:
+  backbone: efficientnet_b1
+  pretrained: true
+  pretrained_path: null  # 本地权重文件路径，例如: /path/to/efficientnet_b1.pth，null 则从网络下载
+  num_classes: 101
+  dropout: 0.2
+train:
+  epochs: 20
+  lr: 0.001
+  weight_decay: 0.0001
+  momentum: 0.9
+  lr_scheduler: cosine
+  warmup_epochs: 5
+  save_dir: E:/InceptionNext/food101_cls/results/efficientnet_b1/checkpoints
+  log_dir: E:/InceptionNext/food101_cls/results/efficientnet_b1/logs
+  save_freq: 10
+  print_freq: 50
+eval:
+  checkpoint: E:/InceptionNext/food101_cls/results/efficientnet_b1/checkpoints/best.pth
+  batch_size: 32
+  num_workers: 4
+cam:
+  checkpoint: E:/InceptionNext/food101_cls/results/efficientnet_b1/checkpoints/best.pth
+  target_layer: features
+  save_dir: E:/InceptionNext/food101_cls/results/efficientnet_b1/cam_results
+augmentation:
+  train:
+    random_resized_crop: true
+    random_horizontal_flip: true
+    color_jitter:
+      brightness: 0.2
+      contrast: 0.2
+      saturation: 0.2
+      hue: 0.1
+    normalize:
+      mean:
+      - 0.485
+      - 0.456
+      - 0.406
+      std:
+      - 0.229
+      - 0.224
+      - 0.225
+  val:
+    resize: 256
+    center_crop: 224
+    normalize:
+      mean:
+      - 0.485
+      - 0.456
+      - 0.406
+      std:
+      - 0.229
+      - 0.224
+      - 0.225

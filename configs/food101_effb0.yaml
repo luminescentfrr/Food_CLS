@@ -1,0 +1,66 @@
+# Food-101 Classification Configuration
+# EfficientNet-B1 (small) backbone
+# Note: This file is also used as base config for batch training
+
+# Dataset settings
+data:
+  root: "E:/InceptionNext/food101_cls/data/food-101"  # Path to food-101 dataset
+  num_classes: 101
+  train_split: E:/InceptionNext/food101_cls/data/food-101/meta/train.txt
+  test_split: E:/InceptionNext/food101_cls/data/food-101/meta/test.txt
+  image_size: 224
+  batch_size: 16
+  num_workers: 4
+  pin_memory: true
+# Model settings
+model:
+  backbone: efficientnet_b1  # Options: efficientnet_b1, mobilenet_v2, vit_small, convnext_small, inception_next_small
+  pretrained: true
+  num_classes: 101
+  dropout: 0.2
+
+# Training settings
+train:
+  epochs: 20
+  lr: 0.001
+  weight_decay: 0.0001
+  momentum: 0.9
+  lr_scheduler: cosine  # Options: step, cosine, plateau
+  warmup_epochs: 5
+  save_dir: E:/InceptionNext/food101_cls/results/efficientnet_b1/checkpoints
+  log_dir: E:/InceptionNext/food101_cls/results/efficientnet_b1/logs
+  save_freq: 10  # Save checkpoint every N epochs
+  print_freq: 50  # Print log every N iterations
+
+# Evaluation settings
+eval:
+  checkpoint: E:/InceptionNext/food101_cls/results/efficientnet_b1/checkpoints/best.pth
+  batch_size: 32
+  num_workers: 4
+
+# Grad-CAM settings
+cam:
+  checkpoint: E:/InceptionNext/food101_cls/results/efficientnet_b1/checkpoints/best.pth
+  target_layer: features  # Layer name for Grad-CAM
+  save_dir: E:/InceptionNext/food101_cls/results/efficientnet_b1/cam_results
+
+# Augmentation settings
+augmentation:
+  train:
+    random_resized_crop: true
+    random_horizontal_flip: true
+    color_jitter:
+      brightness: 0.2
+      contrast: 0.2
+      saturation: 0.2
+      hue: 0.1
+    normalize:
+      mean: [0.485, 0.456, 0.406]
+      std: [0.229, 0.224, 0.225]
+  val:
+    resize: 256
+    center_crop: 224
+    normalize:
+      mean: [0.485, 0.456, 0.406]
+      std: [0.229, 0.224, 0.225]
+
